@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI promptide generaator koos mallide, skoori, soovituste, ajaloo ja lemmikutega.">
+    <title>AI Prompt Generator</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main class="app-shell" aria-labelledby="appTitle">
+        <header class="app-header">
+            <div>
+                <p class="eyebrow">Prompt workspace</p>
+                <h1 id="appTitle">AI Prompt Generator</h1>
+            </div>
+
+            <button id="themeToggleBtn" class="theme-toggle-btn" type="button" onclick="toggleTheme()">
+                Toggle theme
+            </button>
+        </header>
+
+        <section class="panel" aria-labelledby="builderTitle">
+            <div class="section-heading">
+                <h2 id="builderTitle">Prompt builder</h2>
+                <p>Vali sisend, lisa detailid ja vaata tulemust kohe.</p>
+            </div>
+
+            <form class="prompt-form" onsubmit="event.preventDefault(); generatePrompt();">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="style">Stiil</label>
+                        <select id="style">
+                            <option value="cinematic">Cinematic</option>
+                            <option value="minimalist">Minimalist</option>
+                            <option value="blackwhite">Black & White</option>
+                            <option value="cozy">Cozy</option>
+                            <option value="futuristic">Futuristic</option>
+                            <option value="clear">Clear & simple</option>
+                            <option value="professional">Professional</option>
+                            <option value="friendly">Friendly</option>
+                            <option value="educational">Educational</option>
+                            <option value="stepbystep">Step-by-step</option>
+                            <option value="persuasive">Persuasive</option>
+                            <option value="technical">Technical</option>
+                            <option value="creative">Creative</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="promptType">Prompti tüüp</label>
+                        <select id="promptType">
+                            <option value="image">Pilt</option>
+                            <option value="logo">Logo</option>
+                            <option value="blog">Blogi pilt</option>
+                            <option value="thumbnail">YouTube thumbnail</option>
+                            <option value="music">Suno / muusika</option>
+                            <option value="video">Video scene</option>
+                            <option value="text">Tekst / artikkel</option>
+                            <option value="lesson">Õpetus / juhend</option>
+                            <option value="business">Äri / turundus</option>
+                            <option value="code">Kood / IT abi</option>
+                            <option value="school">Kooliülesanne</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="subject">Vali teema (valikuline)</label>
+                        <select id="subject">
+                            <option value="">Vali või jäta tühjaks</option>
+                            <option value="workspace">Workspace</option>
+                            <option value="dog">Dog</option>
+                            <option value="city">City</option>
+                            <option value="learning">Person learning</option>
+                            <option value="coffee">Coffee setup</option>
+                            <option value="cat">Cat</option>
+                            <option value="nature">Nature</option>
+                            <option value="forest">Forest</option>
+                            <option value="car">Car</option>
+                            <option value="robot">Robot</option>
+                            <option value="food">Food</option>
+                            <option value="house">House</option>
+                            <option value="travel">Travel</option>
+                            <option value="gaming">Gaming</option>
+                            <option value="fashion">Fashion</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="language">Prompti keel</label>
+                        <select id="language">
+                            <option value="en">English</option>
+                            <option value="et">Eesti</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="customSubject">Või kirjuta oma teema</label>
+                    <input type="text" id="customSubject" placeholder="Näiteks: black cat on a rainy street">
+                </div>
+
+                <div class="field">
+                    <label for="details">Lisadetailid</label>
+                    <textarea id="details" placeholder="Näiteks: soft fog, reflective pavement, mysterious mood"></textarea>
+                </div>
+
+                <div class="field">
+                    <label for="presetTemplate">Valmismall</label>
+                    <select id="presetTemplate" onchange="applyTemplate()">
+                        <option value="">Vali mall...</option>
+                        <option value="cinematicPortrait">Cinematic portrait</option>
+                        <option value="cozyWorkspace">Cozy workspace</option>
+                        <option value="youtubeGaming">YouTube gaming thumbnail</option>
+                        <option value="startupLogo">Startup logo</option>
+                        <option value="dreamyBlog">Dreamy blog header</option>
+                        <option value="epicVideo">Epic video scene</option>
+                    </select>
+                </div>
+
+                <div class="action-grid" aria-label="Prompti tegevused">
+                    <button class="primary-btn" type="submit">Generate</button>
+                    <button class="random-btn" type="button" onclick="generateRandomIdea()">Random idea</button>
+                    <button class="improve-btn" type="button" onclick="improvePrompt()">Improve Prompt</button>
+                    <button class="copy-btn" type="button" onclick="copyPrompt()">Copy</button>
+                    <button class="favorite-btn" type="button" onclick="saveFavorite()">Save</button>
+                    <button class="clear-btn" type="button" onclick="clearHistory()">Clear History</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel result-panel" aria-labelledby="resultTitle">
+            <div class="section-heading">
+                <h2 id="resultTitle">Generated prompt</h2>
+                <p id="status" class="small" role="status" aria-live="polite"></p>
+            </div>
+
+            <output id="output" aria-live="polite">Sinu prompt ilmub siia...</output>
+
+            <div class="comparison-box" aria-label="Before and after comparison">
+                <article class="comparison-card">
+                    <h3>Before</h3>
+                    <div id="beforeOutput">-</div>
+                </article>
+
+                <article class="comparison-card">
+                    <h3>After</h3>
+                    <div id="afterOutput">-</div>
+                </article>
+            </div>
+
+            <div class="score-box" aria-label="Prompt score">
+                <div id="scoreLabel">Prompt score: -</div>
+                <div class="score-bar" aria-hidden="true">
+                    <div id="scoreFill"></div>
+                </div>
+            </div>
+
+            <section class="suggestions-box" aria-labelledby="suggestionsTitle">
+                <h3 id="suggestionsTitle">Suggestions</h3>
+                <div id="suggestionsList"></div>
+            </section>
+        </section>
+
+        <section class="panel library-panel" aria-labelledby="libraryTitle">
+            <div class="section-heading">
+                <h2 id="libraryTitle">Prompt library</h2>
+                <p>Ajalugu ja lemmikud salvestatakse sinu brauserisse.</p>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="Prompt lists">
+                <button class="tab-btn active" type="button" role="tab" aria-selected="true" onclick="showTab('history')">Ajalugu</button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" onclick="showTab('favorites')">Lemmikud</button>
+            </div>
+
+            <div class="search-box">
+                <label for="searchInput" class="sr-only">Otsi promptidest</label>
+                <input type="search" id="searchInput" placeholder="Otsi promptidest..." oninput="filterPrompts()">
+            </div>
+
+            <div id="historyTab" class="tab-content active" role="tabpanel">
+                <div class="list-box">
+                    <h3>Prompti ajalugu</h3>
+                    <ul id="historyList"></ul>
+                </div>
+            </div>
+
+            <div id="favoritesTab" class="tab-content" role="tabpanel">
+                <div class="list-box">
+                    <div class="list-header">
+                        <h3>Lemmikud</h3>
+                        <button class="export-btn" type="button" onclick="exportFavorites()">Export TXT</button>
+                    </div>
+                    <ul id="favoritesList"></ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel tools-box" aria-labelledby="toolsTitle">
+            <div class="section-heading">
+                <h2 id="toolsTitle">AI Tools Explorer</h2>
+                <p>Kiirlingid populaarsete AI tööriistade juurde.</p>
+            </div>
+
+            <div class="tools-grid">
+                <article class="tool-card">
+                    <h3>ChatGPT</h3>
+                    <p>Tekst, ideed, õppimine, kood ja sisuloome.</p>
+                    <button type="button" onclick="openTool('https://chatgpt.com')">Open</button>
+                </article>
+
+                <article class="tool-card">
+                    <h3>Midjourney</h3>
+                    <p>Pildigeneratsioon, kunstilised visuaalid ja stiilipõhised pildid.</p>
+                    <button type="button" onclick="openTool('https://www.midjourney.com')">Open</button>
+                </article>
+
+                <article class="tool-card">
+                    <h3>Suno</h3>
+                    <p>Muusika loomine prompti põhjal.</p>
+                    <button type="button" onclick="openTool('https://suno.com')">Open</button>
+                </article>
+
+                <article class="tool-card">
+                    <h3>Runway</h3>
+                    <p>AI video, animatsioon ja loominguline videotöötlus.</p>
+                    <button type="button" onclick="openTool('https://runwayml.com')">Open</button>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="js/script.js"></script>
+</body>
+</html>
